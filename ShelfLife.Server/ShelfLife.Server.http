@@ -1,0 +1,6 @@
+@ShelfLife.Server_HostAddress = http://localhost:5287
+
+GET {{ShelfLife.Server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
