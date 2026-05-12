@@ -12,7 +12,6 @@ namespace ShelfLife.Server.Data
         }
 
         public DbSet<Book> Books { get; set; }
-
         public DbSet<Listing> Listings { get; set; }
     }
 }
