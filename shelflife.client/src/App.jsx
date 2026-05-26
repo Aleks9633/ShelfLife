@@ -1,7 +1,7 @@
 function App() {
     return (
         <div>
-            <h1>ShelfLife</h1>
+            <h1>ShelfLife - APP PAGE</h1>
         </div>
     );
 }
