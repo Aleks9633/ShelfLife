@@ -7,6 +7,7 @@ import './index.css'
 import App from './App.jsx'
 import Profile from './Profile.jsx'
 import Home from './Home.jsx'
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 createRoot(document.getElementById('root')).render(
     <React.StrictMode>
