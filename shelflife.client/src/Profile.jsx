@@ -3,6 +3,7 @@ import Row from 'react-bootstrap/Row';
 import Col from 'react-bootstrap/Col';
 import Card from 'react-bootstrap/Card';
 import Button from 'react-bootstrap/Button';
+import { useEffect, useState } from 'react';
 
 function Profile() {
 
@@ -12,6 +13,15 @@ function Profile() {
         "https://covers.openlibrary.org/b/id/8231856-M.jpg",
         "https://covers.openlibrary.org/b/id/240726-M.jpg",
     ];
+
+    const [readBooks, setReadBooks] = useState([]);
+
+    useEffect(() => {
+        fetch('http://localhost:5287/api/UserBooks/read/test-user-1')
+            .then(response => response.json())
+            .then(data => setReadBooks(data))
+            .catch(error => console.error('Error loading read books:', error));
+    }, []);
 
     return (
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
@@ -108,14 +118,14 @@ function Profile() {
 
                     <Card bg="secondary" text="light" className="mb-3">
                         <Card.Body>
-                            <h4>Read (230)</h4>
+                            <h4>Read ({readBooks.length})</h4>
                             
                             <Row>
-                                {books.map((cover, index) => (
-                                    <Col key={index} xs="auto">
+                                {readBooks.map((book) => (
+                                    <Col key={book.id} xs="auto">
                                         <img
-                                            src={cover}
-                                            alt="Book Cover"
+                                            src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
+                                            alt={book.title}
                                             style={{
                                                 width: "100px",
                                                 height: "150px",
