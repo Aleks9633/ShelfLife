@@ -77,5 +77,18 @@ namespace ShelfLife.Server.Controllers
 
             return Ok(readBooks);
         }
+
+        [HttpGet("owned/{userId}")]
+        public async Task<IActionResult> GetOwnedBooks(string userId)
+        {
+            var ownedBooks = await _context.UserBooks
+                .Include(x => x.Book)
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.IsOwned)
+                .ToListAsync();
+
+            return Ok(ownedBooks);
+        }
     }
 }

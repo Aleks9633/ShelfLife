@@ -203,11 +203,11 @@ namespace ShelfLife.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("BookId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Condition")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DesiredBookTitle")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("IsAvailable")
@@ -216,18 +216,24 @@ namespace ShelfLife.Server.Migrations
                     b.Property<DateTime>("ListingCreationDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<decimal>("Price")
+                    b.Property<string>("ListingType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal?>("Price")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("SellerId")
-                        .IsRequired()
+                    b.Property<int>("UserBookId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookId");
+                    b.HasIndex("UserBookId");
 
-                    b.HasIndex("SellerId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Listings");
                 });
@@ -407,21 +413,17 @@ namespace ShelfLife.Server.Migrations
 
             modelBuilder.Entity("ShelfLife.Server.Models.Listing", b =>
                 {
-                    b.HasOne("ShelfLife.Server.Models.Book", "Book")
+                    b.HasOne("ShelfLife.Server.Models.UserBook", "UserBook")
                         .WithMany()
-                        .HasForeignKey("BookId")
+                        .HasForeignKey("UserBookId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("ShelfLife.Server.Models.User", "Seller")
+                    b.HasOne("ShelfLife.Server.Models.User", null)
                         .WithMany("Listings")
-                        .HasForeignKey("SellerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .HasForeignKey("UserId");
 
-                    b.Navigation("Book");
-
-                    b.Navigation("Seller");
+                    b.Navigation("UserBook");
                 });
 
             modelBuilder.Entity("ShelfLife.Server.Models.UserBook", b =>
