@@ -1,11 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.12.35707.178 d17.12
+# Visual Studio Version 18
+VisualStudioVersion = 18.4.11620.152
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShelfLife.Server", "ShelfLife.Server\ShelfLife.Server.csproj", "{D793FA4D-F13E-40B6-8135-AA5CC129E484}"
 EndProject
 Project("{54A90642-561A-4BB1-A94E-469ADEE60C69}") = "shelflife.client", "shelflife.client\shelflife.client.esproj", "{B9885CE7-50BC-462F-9389-750808682742}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ShelfLife.Tests", "..\..\..\Downloads\ShelfLife-master\ShelfLife-master\ShelfLife.Tests\ShelfLife.Tests.csproj", "{39726DB8-8884-F8C7-461F-EEBD76C59AE4}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -23,8 +25,15 @@ Global
 		{B9885CE7-50BC-462F-9389-750808682742}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B9885CE7-50BC-462F-9389-750808682742}.Release|Any CPU.Build.0 = Release|Any CPU
 		{B9885CE7-50BC-462F-9389-750808682742}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{39726DB8-8884-F8C7-461F-EEBD76C59AE4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39726DB8-8884-F8C7-461F-EEBD76C59AE4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39726DB8-8884-F8C7-461F-EEBD76C59AE4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39726DB8-8884-F8C7-461F-EEBD76C59AE4}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B0A7DF35-6CD3-49C5-B315-BFB31F908AEA}
 	EndGlobalSection
 EndGlobal
