@@ -7,6 +7,13 @@ import Container from "react-bootstrap/Container";
 function Layout() {
     const navigate = useNavigate();
 
+    function signOut() {
+        localStorage.removeItem("userId");
+        localStorage.removeItem("userName");
+
+        navigate("/login");
+    }
+
     return (
         <>
             <Navbar bg="dark" variant="dark">
@@ -51,6 +58,14 @@ function Layout() {
                                 Profile
                             </Nav.Link>
                         </Nav>
+
+                        <Button
+                            variant="danger"
+                            className="ms-3"
+                            onClick={signOut}
+                        >
+                            Sign Out
+                        </Button>
 
                     </div>
 
