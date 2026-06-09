@@ -57,8 +57,8 @@ namespace ShelfLife.Server.Controllers
             return Ok(listing);
         }
 
-        [HttpGet("trade")]
-        public async Task<IActionResult> GetTradeListings()
+        [HttpGet("trade/{currentUserId}")]
+        public async Task<IActionResult> GetTradeListings(string currentUserId)
         {
             var listings = await _context.Listings
                 .Include(x => x.UserBook)
@@ -67,7 +67,8 @@ namespace ShelfLife.Server.Controllers
                     .ThenInclude(x => x.User)
                 .Where(x =>
                     x.ListingType == "Trade" &&
-                    x.IsAvailable)
+                    x.IsAvailable &&
+                    x.UserBook.UserId != currentUserId)
                 .ToListAsync();
 
             return Ok(listings);

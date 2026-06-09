@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ShelfLife.Server.Data;
+using Microsoft.AspNetCore.Identity;
+using ShelfLife.Server.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,11 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod();
     });
 });
+
+builder.Services.AddIdentity<User, IdentityRole>()
+    .AddEntityFrameworkStores<ShelfLifeDbContext>()
+    .AddDefaultTokenProviders();
+
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ShelfLifeDbContext>(options =>

@@ -4,8 +4,11 @@ import Col from 'react-bootstrap/Col';
 import Card from 'react-bootstrap/Card';
 import Button from 'react-bootstrap/Button';
 import { useEffect, useState } from 'react';
+import { useNavigate } from "react-router-dom";
 
 function Profile() {
+
+    const navigate = useNavigate();
 
     const books = [
         "https://covers.openlibrary.org/b/id/10523338-M.jpg",
@@ -25,48 +28,6 @@ function Profile() {
 
     return (
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
-
-            {/* Header */}
-            <Row className="mb-3">
-                <Col>
-                    <h1>ShelfLife</h1>
-                </Col>
-            </Row>
-
-            {/* Navigation */}
-            <Row className="mb-4">
-                <Col>
-                    <Button variant="secondary" className="w-100">
-                        Recommended
-                    </Button>
-                </Col>
-                <Col>
-                    <Button variant="secondary" className="w-100">
-                        Trade
-                    </Button>
-                </Col>
-                <Col>
-                    <Button variant="secondary" className="w-100">
-                        Buy
-                    </Button>
-                </Col>
-                <Col>
-                    <Button variant="secondary" className="w-100">
-                        Forum
-                    </Button>
-                </Col>
-                <Col>
-                    <Button variant="secondary" className="w-100">
-                        Profile
-                    </Button>
-                </Col>
-                {/*<Col>Trade</Col>*/}
-                {/*<Col>Buy</Col>*/}
-                {/*<Col>Forum</Col>*/}
-                {/*<Col>Profile</Col>*/}
-            </Row>
-
-            {/* Main Content */}
             <Row>
 
                 {/* Left Side */}

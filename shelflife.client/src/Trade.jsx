@@ -5,6 +5,8 @@ import Form from 'react-bootstrap/Form';
 import Container from 'react-bootstrap/Container';
 
 function Trade() {
+    const userId = localStorage.getItem("userId");
+
     const [listings, setListings] = useState([]);
     const [ownedBooks, setOwnedBooks] = useState([]);
 
@@ -14,17 +16,25 @@ function Trade() {
     const [desiredBookTitle, setDesiredBookTitle] = useState("");
 
     useEffect(() => {
+
+        if (!userId) {
+            console.error("No user logged in");
+            return;
+        }
+
+        console.log(userId);
+
         loadListings();
     }, []);
 
     async function loadListings() {
-        const response = await fetch("http://localhost:5287/api/Listings/trade");
+        const response = await fetch(`http://localhost:5287/api/Listings/trade/${userId}`);
         const data = await response.json();
         setListings(data);
     }
 
     async function openCreateListingModal() {
-        const response = await fetch("http://localhost:5287/api/UserBooks/owned/test-user-1");
+        const response = await fetch(`http://localhost:5287/api/UserBooks/owned/${userId}`);
         const data = await response.json();
 
         setOwnedBooks(data);
@@ -32,7 +42,7 @@ function Trade() {
     }
 
     async function createListing() {
-        await fetch("http://localhost:5287/api/Listings/trade", {
+        await fetch(`http://localhost:5287/api/Listings/trade/${userId}`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
