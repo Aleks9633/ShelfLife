@@ -17,13 +17,6 @@ function Profile() {
     const [favouriteBooks, setFavouriteBooks] = useState([]);
     const [ownedBooks, setOwnedBooks] = useState([]);
 
-    const books = [
-        "https://covers.openlibrary.org/b/id/10523338-M.jpg",
-        "https://covers.openlibrary.org/b/id/12687817-M.jpg",
-        "https://covers.openlibrary.org/b/id/8231856-M.jpg",
-        "https://covers.openlibrary.org/b/id/240726-M.jpg",
-    ];
-
     function openBookModal(title, books) {
         setModalTitle(title);
         setModalBooks(books);
@@ -50,11 +43,28 @@ function Profile() {
             .then(data => setFavouriteBooks(data))
             .catch(error => console.error(error));
 
-        fetch(`http://localhost:5287/api/UserBooks/read/${userId}`)
+        fetch(`http://localhost:5287/api/UserBooks/owned/${userId}`)
             .then(response => response.json())
-            .then(data => setReadBooks(data))
-            .catch(error => console.error('Error loading read books:', error));
+            .then(data => setOwnedBooks(data),        
+            console.log(favouriteBooks, ownedBooks)
+
+            )
+            .catch(error => console.error(error));
+        console.log("BOOKS",favouriteBooks, ownedBooks, readBooks)
     }, []);
+
+    useEffect(() => {
+        console.log("FAVOURITE", favouriteBooks,
+        )
+    }, [readBooks, ownedBooks, favouriteBooks]);
+    useEffect(() => {
+        console.log("OWNED", ownedBooks,
+        )
+    }, [readBooks, ownedBooks, favouriteBooks]);
+    useEffect(() => {
+        console.log("READ", readBooks,
+        )
+    }, [readBooks, ownedBooks, favouriteBooks]);
 
     return (
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
@@ -90,11 +100,11 @@ function Profile() {
                             <h4>Favourites</h4>
 
                             <Row>
-                                {books.map((cover, index) => (
-                                    <Col key={index} xs="auto">
+                                {favouriteBooks.map((book) => (
+                                    <Col key={book.id} xs="auto">
                                         <img
-                                            src={cover}
-                                            alt="Book Cover"
+                                            src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
+                                            alt={book.title}
                                             style={{
                                                 width: "100px",
                                                 height: "150px",
@@ -151,13 +161,13 @@ function Profile() {
 
                     <Card bg="secondary" text="light">
                         <Card.Body>
-                            <h4>Physical Collection (200)</h4>
+                            <h4>Physical Collection</h4>
 
                             <Row>
-                                {books.map((cover, index) => (
-                                    <Col key={index} xs="auto">
+                                {ownedBooks.map((book) => (
+                                    <Col key={book.id} xs="auto">
                                         <img
-                                            src={cover}
+                                            src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
                                             alt="Book Cover"
                                             style={{
                                                 width: "100px",
