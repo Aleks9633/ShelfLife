@@ -11,9 +11,11 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import Trade from './Trade.jsx'
 import Registration from './Registration.jsx'
 import Login from './Login.jsx'
-import Messages from './Messages.jsx';
+import Messages from './Messages.jsx'
 import Layout from './Layout.jsx'
-import SearchPage from './SearchPage.jsx';
+import SearchPage from './SearchPage.jsx'
+import UserSearch from "./UserSearch.jsx";
+import UserProfile from "./UserProfile.jsx";
 
 createRoot(document.getElementById('root')).render(
     <React.StrictMode>
@@ -31,6 +33,9 @@ createRoot(document.getElementById('root')).render(
 
                     <Route path="/search" element={<SearchPage />} />
 
+                    <Route path="/users/search" element={<UserSearch />} />
+
+                    <Route path="/users/:id" element={<UserProfile />} />
                 </Route>
 
                 <Route path="/" element={<App />} />
