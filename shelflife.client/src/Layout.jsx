@@ -46,6 +46,10 @@ function Layout() {
                                 Home
                             </Nav.Link>
 
+                            <Nav.Link onClick={() => navigate("/Search")}>
+                                Search
+                            </Nav.Link>
+
                             <Nav.Link onClick={() => navigate("/trade")}>
                                 Trade
                             </Nav.Link>

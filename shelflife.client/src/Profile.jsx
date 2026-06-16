@@ -5,10 +5,17 @@ import Card from 'react-bootstrap/Card';
 import Button from 'react-bootstrap/Button';
 import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router-dom";
+import BookModal from "./BookModal";
 
 function Profile() {
 
     const navigate = useNavigate();
+
+    const [showBookModal, setShowBookModal] = useState(false);
+    const [modalTitle, setModalTitle] = useState("");
+    const [modalBooks, setModalBooks] = useState([]);
+    const [favouriteBooks, setFavouriteBooks] = useState([]);
+    const [ownedBooks, setOwnedBooks] = useState([]);
 
     const books = [
         "https://covers.openlibrary.org/b/id/10523338-M.jpg",
@@ -17,10 +24,33 @@ function Profile() {
         "https://covers.openlibrary.org/b/id/240726-M.jpg",
     ];
 
+    function openBookModal(title, books) {
+        setModalTitle(title);
+        setModalBooks(books);
+        setShowBookModal(true);
+    }
+
     const [readBooks, setReadBooks] = useState([]);
 
+
     useEffect(() => {
-        fetch('http://localhost:5287/api/UserBooks/read/test-user-1')
+        const userId = localStorage.getItem("userId");
+
+        if (!userId) {
+            return;
+        }
+
+        fetch(`http://localhost:5287/api/UserBooks/read/${userId}`)
+            .then(response => response.json())
+            .then(data => setReadBooks(data))
+            .catch(error => console.error(error));
+
+        fetch(`http://localhost:5287/api/UserBooks/favourites/${userId}`)
+            .then(response => response.json())
+            .then(data => setFavouriteBooks(data))
+            .catch(error => console.error(error));
+
+        fetch(`http://localhost:5287/api/UserBooks/read/${userId}`)
             .then(response => response.json())
             .then(data => setReadBooks(data))
             .catch(error => console.error('Error loading read books:', error));
@@ -79,8 +109,28 @@ function Profile() {
 
                     <Card bg="secondary" text="light" className="mb-3">
                         <Card.Body>
-                            <h4>Read ({readBooks.length})</h4>
-                            
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h4 className="mb-0">Read ({readBooks.length})</h4>
+
+                                <div>
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        className="me-2"
+                                        onClick={() => openBookModal("Read Books", readBooks)}
+                                    >
+                                        Edit
+                                    </Button>
+
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        onClick={() => navigate("/search")}
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                            </div>
                             <Row>
                                 {readBooks.map((book) => (
                                     <Col key={book.id} xs="auto">
@@ -123,6 +173,13 @@ function Profile() {
 
                 </Col>
             </Row>
+
+            <BookModal
+                show={showBookModal}
+                onHide={() => setShowBookModal(false)}
+                title={modalTitle}
+                books={modalBooks}
+            />
 
         </Container>
     );

@@ -13,6 +13,7 @@ import Registration from './Registration.jsx'
 import Login from './Login.jsx'
 import Messages from './Messages.jsx';
 import Layout from './Layout.jsx'
+import SearchPage from './SearchPage.jsx';
 
 createRoot(document.getElementById('root')).render(
     <React.StrictMode>
@@ -27,6 +28,8 @@ createRoot(document.getElementById('root')).render(
                     <Route path="/trade" element={<Trade />} />
 
                     <Route path="/messages" element={<Messages />} />
+
+                    <Route path="/search" element={<SearchPage />} />
 
                 </Route>
 
