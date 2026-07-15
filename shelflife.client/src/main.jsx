@@ -31,6 +31,8 @@ createRoot(document.getElementById('root')).render(
 
                     <Route path="/messages" element={<Messages />} />
 
+                    <Route path="/messages/:conversationId" element={<Messages />} />
+
                     <Route path="/search" element={<SearchPage />} />
 
                     <Route path="/users/search" element={<UserSearch />} />

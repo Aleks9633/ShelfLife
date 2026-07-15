@@ -6,9 +6,12 @@ import Col from "react-bootstrap/Col";
 import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import PublicBookModal from "./PublicBookModal";
+import { useNavigate } from "react-router-dom";
+
 
 function UserProfile() {
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const [user, setUser] = useState(null);
     const [readBooks, setReadBooks] = useState([]);
@@ -47,6 +50,29 @@ function UserProfile() {
         setShowBookModal(true);
     }
 
+    async function startConversation() {
+        const currentUserId =
+            localStorage.getItem("userId");
+
+        const response = await fetch(
+            "http://localhost:5287/api/Conversations/start",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    currentUserId,
+                    otherUserId: id
+                })
+            }
+        );
+
+        const conversation = await response.json();
+
+        navigate(`/messages/${conversation.id}`);
+    }
+
     function renderBookRow(books) {
         return (
             <Row>
@@ -79,6 +105,13 @@ function UserProfile() {
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
             <Row>
                 <Col md={4}>
+                    <Button
+                        variant="primary"
+                        className="mt-3"
+                        onClick={startConversation}
+                    >
+                        Message User
+                    </Button>
                     <Card bg="secondary" text="light">
                         <Card.Body>
                             <h4>{user.userName}</h4>
