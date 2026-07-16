@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Container from "react-bootstrap/Container";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
@@ -7,56 +7,102 @@ import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
 
 function Messages() {
-    const [selectedConversationId, setSelectedConversationId] = useState(1);
+    const userId = localStorage.getItem("userId");
+
+    const [conversations, setConversations] = useState([]);
+    const [selectedConversationId, setSelectedConversationId] = useState(null);
+    const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState("");
 
-    const conversations = [
-        {
-            id: 1,
-            userName: "testemail@testemail.com",
-            listingTitle: "The Hobbit",
-            lastMessage: "Would you trade for Dune?"
-        },
-        {
-            id: 2,
-            userName: "testemail2@testemail2.com",
-            listingTitle: "1984",
-            lastMessage: "Is this still available?"
+    useEffect(() => {
+        if (!userId) {
+            console.error("No user logged in.");
+            return;
         }
-    ];
 
-    const messages = [
-        {
-            id: 1,
-            conversationId: 1,
-            sender: "them",
-            body: "Hey, would you trade The Hobbit for Dune?"
-        },
-        {
-            id: 2,
-            conversationId: 1,
-            sender: "me",
-            body: "Maybe. What condition is Dune in?"
-        },
-        {
-            id: 3,
-            conversationId: 1,
-            sender: "them",
-            body: "Pretty good, only light wear."
+        loadConversations();
+    }, []);
+
+    async function loadConversations() {
+        try {
+            const response = await fetch(
+                `http://localhost:5287/api/Conversations/user/${userId}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to load conversations.");
+            }
+
+            const data = await response.json();
+
+            setConversations(data);
+
+            if (data.length > 0) {
+                selectConversation(data[0].id);
+            }
         }
-    ];
+        catch (error) {
+            console.error("Error loading conversations:", error);
+        }
+    }
 
-    const selectedMessages = messages.filter(
-        message => message.conversationId === selectedConversationId
-    );
+    async function selectConversation(conversationId) {
+        setSelectedConversationId(conversationId);
 
-    function sendMessage() {
+        try {
+            const response = await fetch(
+                `http://localhost:5287/api/Messages/conversation/${conversationId}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to load messages.");
+            }
+
+            const data = await response.json();
+
+            setMessages(data);
+        }
+        catch (error) {
+            console.error("Error loading messages:", error);
+        }
+    }
+
+    async function sendMessage() {
         if (!newMessage.trim()) {
             return;
         }
 
-        console.log("Send message:", newMessage);
-        setNewMessage("");
+        if (!selectedConversationId) {
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                "http://localhost:5287/api/Messages",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        conversationId: selectedConversationId,
+                        senderId: userId,
+                        content: newMessage
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to send message.");
+            }
+
+            setNewMessage("");
+
+            await selectConversation(selectedConversationId);
+        }
+        catch (error) {
+            console.error("Error sending message:", error);
+        }
     }
 
     return (
@@ -64,26 +110,42 @@ function Messages() {
             <h1 className="mb-4">Messages</h1>
 
             <Row>
+                {/* Conversation list */}
                 <Col md={4}>
                     <Card bg="secondary" text="light">
                         <Card.Body>
                             <h4>Conversations</h4>
 
-                            {conversations.map(conversation => (
+                            {conversations.length === 0 && (
+                                <p>No conversations yet.</p>
+                            )}
+
+                            {conversations.map((conversation) => (
                                 <Card
                                     key={conversation.id}
-                                    bg={selectedConversationId === conversation.id ? "dark" : "secondary"}
+                                    bg={
+                                        selectedConversationId === conversation.id
+                                            ? "dark"
+                                            : "secondary"
+                                    }
                                     text="light"
                                     className="mb-2"
-                                    onClick={() => setSelectedConversationId(conversation.id)}
+                                    onClick={() =>
+                                        selectConversation(conversation.id)
+                                    }
                                     style={{ cursor: "pointer" }}
                                 >
                                     <Card.Body>
-                                        <h6>{conversation.userName}</h6>
-                                        <p className="mb-1">
-                                            Listing: {conversation.listingTitle}
-                                        </p>
-                                        <small>{conversation.lastMessage}</small>
+                                        <h6 className="mb-1">
+                                            {conversation.otherUserName}
+                                        </h6>
+
+                                        <small>
+                                            Started{" "}
+                                            {new Date(
+                                                conversation.createdAt
+                                            ).toLocaleString()}
+                                        </small>
                                     </Card.Body>
                                 </Card>
                             ))}
@@ -91,47 +153,90 @@ function Messages() {
                     </Card>
                 </Col>
 
+                {/* Selected conversation */}
                 <Col md={8}>
                     <Card bg="secondary" text="light">
                         <Card.Body>
                             <h4>Conversation</h4>
 
-                            <div className="mb-3">
-                                {selectedMessages.map(message => (
+                            {!selectedConversationId && (
+                                <p>Select a conversation.</p>
+                            )}
+
+                            {selectedConversationId && (
+                                <>
                                     <div
-                                        key={message.id}
-                                        className={
-                                            message.sender === "me"
-                                                ? "text-end mb-2"
-                                                : "text-start mb-2"
-                                        }
+                                        className="mb-3 p-3 bg-dark rounded"
+                                        style={{
+                                            minHeight: "400px",
+                                            maxHeight: "500px",
+                                            overflowY: "auto"
+                                        }}
                                     >
-                                        <span
-                                            className={
-                                                message.sender === "me"
-                                                    ? "badge bg-primary p-2"
-                                                    : "badge bg-dark p-2"
-                                            }
-                                        >
-                                            {message.body}
-                                        </span>
+                                        {messages.length === 0 && (
+                                            <p>No messages yet.</p>
+                                        )}
+
+                                        {messages.map((message) => {
+                                            const sentByCurrentUser =
+                                                message.senderId === userId;
+
+                                            return (
+                                                <div
+                                                    key={message.id}
+                                                    className={
+                                                        sentByCurrentUser
+                                                            ? "text-end mb-3"
+                                                            : "text-start mb-3"
+                                                    }
+                                                >
+                                                    <span
+                                                        className={
+                                                            sentByCurrentUser
+                                                                ? "d-inline-block bg-primary text-light p-2 rounded"
+                                                                : "d-inline-block bg-secondary text-light p-2 rounded"
+                                                        }
+                                                        style={{
+                                                            maxWidth: "75%",
+                                                            whiteSpace: "pre-wrap"
+                                                        }}
+                                                    >
+                                                        {message.content}
+                                                    </span>
+
+                                                    <div>
+                                                        <small className="text-light">
+                                                            {new Date(
+                                                                message.sentAt
+                                                            ).toLocaleString()}
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
                                     </div>
-                                ))}
-                            </div>
 
-                            <Form.Group className="mb-3">
-                                <Form.Control
-                                    as="textarea"
-                                    rows={3}
-                                    value={newMessage}
-                                    onChange={(e) => setNewMessage(e.target.value)}
-                                    placeholder="Type your message..."
-                                />
-                            </Form.Group>
+                                    <Form.Group className="mb-3">
+                                        <Form.Control
+                                            as="textarea"
+                                            rows={3}
+                                            value={newMessage}
+                                            onChange={(event) =>
+                                                setNewMessage(event.target.value)
+                                            }
+                                            placeholder="Type your message..."
+                                        />
+                                    </Form.Group>
 
-                            <Button variant="primary" onClick={sendMessage}>
-                                Send
-                            </Button>
+                                    <Button
+                                        variant="primary"
+                                        onClick={sendMessage}
+                                        disabled={!newMessage.trim()}
+                                    >
+                                        Send
+                                    </Button>
+                                </>
+                            )}
                         </Card.Body>
                     </Card>
                 </Col>

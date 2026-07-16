@@ -53,11 +53,24 @@ namespace ShelfLife.Server.Controllers
         public async Task<IActionResult> GetUserConversations(string userId)
         {
             var conversations = await _context.Conversations
-                .Include(x => x.User1)
-                .Include(x => x.User2)
                 .Where(x =>
                     x.User1Id == userId ||
                     x.User2Id == userId)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CreatedAt,
+
+                    OtherUserId =
+                        x.User1Id == userId
+                            ? x.User2Id
+                            : x.User1Id,
+
+                    OtherUserName =
+                        x.User1Id == userId
+                            ? x.User2.UserName
+                            : x.User1.UserName
+                })
                 .ToListAsync();
 
             return Ok(conversations);

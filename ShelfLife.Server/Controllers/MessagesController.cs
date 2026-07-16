@@ -8,12 +8,13 @@ namespace ShelfLife.Server.Controllers
     public class SendMessageRequest
     {
         public int ConversationId { get; set; }
-
         public string SenderId { get; set; }
-
         public string Content { get; set; }
     }
-    public class MessagesController : Controller
+
+    [ApiController]
+    [Route("api/[controller]")]
+    public class MessagesController : ControllerBase
     {
         private readonly ShelfLifeDbContext _context;
 
@@ -36,6 +37,25 @@ namespace ShelfLife.Server.Controllers
         [HttpPost]
         public async Task<IActionResult> SendMessage(SendMessageRequest request)
         {
+            var conversationExists = await _context.Conversations
+                .AnyAsync(x => x.Id == request.ConversationId);
+
+            if (!conversationExists)
+            {
+                return NotFound("Conversation not found.");
+            }
+
+            var senderBelongsToConversation = await _context.Conversations
+                .AnyAsync(x =>
+                    x.Id == request.ConversationId &&
+                    (x.User1Id == request.SenderId ||
+                     x.User2Id == request.SenderId));
+
+            if (!senderBelongsToConversation)
+            {
+                return BadRequest("Sender is not part of this conversation.");
+            }
+
             var message = new Message
             {
                 ConversationId = request.ConversationId,
@@ -45,7 +65,6 @@ namespace ShelfLife.Server.Controllers
             };
 
             _context.Messages.Add(message);
-
             await _context.SaveChangesAsync();
 
             return Ok(message);
