@@ -3,9 +3,12 @@ import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import Form from 'react-bootstrap/Form';
 import Container from 'react-bootstrap/Container';
+import { useNavigate } from "react-router-dom";
 
 function Trade() {
     const userId = localStorage.getItem("userId");
+    const navigate = useNavigate();
+
 
     const [listings, setListings] = useState([]);
     const [ownedBooks, setOwnedBooks] = useState([]);
@@ -42,7 +45,7 @@ function Trade() {
     }
 
     async function createListing() {
-        await fetch(`http://localhost:5287/api/Listings/trade/${userId}`, {
+        await fetch("http://localhost:5287/api/Listings/trade", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
@@ -60,6 +63,44 @@ function Trade() {
         setDesiredBookTitle("");
 
         loadListings();
+    }
+
+    async function startConversation(listing) {
+        const userId = localStorage.getItem("userId");
+
+        if (!userId) {
+            console.error("No user logged in.");
+            return;
+        }
+
+        const otherUserId = listing.userBook.userId;
+
+        try {
+            const response = await fetch(
+                "http://localhost:5287/api/Conversations/start",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        currentUserId: userId,
+                        otherUserId: otherUserId
+                    })
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to start conversation.");
+            }
+
+            const conversation = await response.json();
+
+            navigate(`/messages?conversationId=${conversation.id}`);
+        }
+        catch (error) {
+            console.error("Error starting conversation:", error);
+        }
     }
 
     return (
@@ -86,7 +127,10 @@ function Trade() {
                     <p>Condition: {listing.condition}</p>
                     <p>Wants: {listing.desiredBookTitle}</p>
 
-                    <Button variant="success">
+                    <Button
+                        variant="success"
+                        onClick={() => startConversation(listing)}
+                    >
                         Trade
                     </Button>
                 </div>
@@ -107,9 +151,9 @@ function Trade() {
                             >
                                 <option value="">Select a book</option>
 
-                                {ownedBooks.map((userBook) => (
-                                    <option key={userBook.id} value={userBook.id}>
-                                        {userBook.book.title}
+                                {ownedBooks.map((book) => (
+                                    <option key={book.id} value={book.id}>
+                                        {book.title}
                                     </option>
                                 ))}
                             </Form.Select>

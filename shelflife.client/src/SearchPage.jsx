@@ -5,10 +5,13 @@ import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
+import { useSearchParams } from "react-router-dom";
 
 function SearchPage() {
     const [search, setSearch] = useState("");
     const [results, setResults] = useState([]);
+    const [searchParams] = useSearchParams();
+    const target = searchParams.get("target") || "read";
 
     async function handleSearch() {
         const response = await fetch(
@@ -30,7 +33,7 @@ function SearchPage() {
         setResults(books);
     }
 
-    async function addBookAsRead(book) {
+    async function addBook(book) {
         const userId = localStorage.getItem("userId");
 
         if (!userId) {
@@ -38,13 +41,18 @@ function SearchPage() {
             return;
         }
 
-        const response = await fetch("http://localhost:5287/api/UserBooks/read/external", {
+        const endpoint =
+            target === "owned"
+                ? "http://localhost:5287/api/UserBooks/owned/external"
+                : "http://localhost:5287/api/UserBooks/read/external";
+
+        const response = await fetch(endpoint, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                userId: userId,
+                userId,
                 isbn: book.isbn,
                 title: book.title,
                 author: book.author,
@@ -53,7 +61,11 @@ function SearchPage() {
         });
 
         if (response.ok) {
-            alert("Book added to Read list.");
+            alert(
+                target === "owned"
+                    ? "Book added to Physical Collection."
+                    : "Book added to Read list."
+            );
         }
         else {
             alert("Failed to add book.");
@@ -102,7 +114,7 @@ function SearchPage() {
                             <Col xs="auto">
                                 <Button
                                     variant="primary"
-                                    onClick={() => addBookAsRead(book)}
+                                    onClick={() => addBook(book)}
                                 >
                                     Add
                                 </Button>

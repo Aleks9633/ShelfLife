@@ -16,6 +16,7 @@ function Profile() {
     const [modalBooks, setModalBooks] = useState([]);
     const [favouriteBooks, setFavouriteBooks] = useState([]);
     const [ownedBooks, setOwnedBooks] = useState([]);
+    const userId = localStorage.getItem("userId");
 
     function openBookModal(title, books) {
         setModalTitle(title);
@@ -51,7 +52,7 @@ function Profile() {
             )
             .catch(error => console.error(error));
         console.log("BOOKS",favouriteBooks, ownedBooks, readBooks)
-    }, []);
+    }, [userId]);
 
     useEffect(() => {
         console.log("FAVOURITE", favouriteBooks,
@@ -135,7 +136,7 @@ function Profile() {
                                     <Button
                                         variant="primary"
                                         size="sm"
-                                        onClick={() => navigate("/search")}
+                                        onClick={() => navigate("/search?target=read")}
                                     >
                                         Add
                                     </Button>
@@ -145,12 +146,15 @@ function Profile() {
                                 {readBooks.map((book) => (
                                     <Col key={book.id} xs="auto">
                                         <img
-                                            src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
+                                            src={
+                                                book.coverImageUrl ||
+                                                "https://placehold.co/100x150?text=Book"
+                                            }
                                             alt={book.title}
                                             style={{
                                                 width: "100px",
                                                 height: "150px",
-                                                objectFit: "cover",
+                                                objectFit: "cover"
                                             }}
                                         />
                                     </Col>
@@ -161,7 +165,32 @@ function Profile() {
 
                     <Card bg="secondary" text="light">
                         <Card.Body>
-                            <h4>Physical Collection</h4>
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h4 className="mb-0">
+                                    Physical Collection ({ownedBooks.length})
+                                </h4>
+
+                                <div>
+                                    <Button
+                                        variant="secondary"
+                                        size="sm"
+                                        className="me-2"
+                                        onClick={() =>
+                                            openBookModal("Physical Collection", ownedBooks)
+                                        }
+                                    >
+                                        Edit
+                                    </Button>
+
+                                    <Button
+                                        variant="primary"
+                                        size="sm"
+                                        onClick={() => navigate("/search?target=owned")}
+                                    >
+                                        Add
+                                    </Button>
+                                </div>
+                            </div>
 
                             <Row>
                                 {ownedBooks.map((book) => (

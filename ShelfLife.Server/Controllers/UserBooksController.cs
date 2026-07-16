@@ -163,5 +163,53 @@ namespace ShelfLife.Server.Controllers
             return Ok(favouriteBooks);
         }
 
+        [HttpPost("owned/external")]
+        public async Task<IActionResult> AddExternalBookAsOwned(AddExternalBookAsReadRequest request)
+        {
+            var book = await _context.Books
+                .FirstOrDefaultAsync(x => x.ISBN == request.ISBN);
+
+            if (book == null)
+            {
+                book = new Book
+                {
+                    ISBN = request.ISBN ?? "",
+                    Title = request.Title,
+                    Author = request.Author,
+                    CoverImageUrl = request.CoverImageUrl
+                };
+
+                _context.Books.Add(book);
+                await _context.SaveChangesAsync();
+            }
+
+            var existingUserBook = await _context.UserBooks
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == request.UserId &&
+                    x.BookId == book.Id);
+
+            if (existingUserBook == null)
+            {
+                var userBook = new UserBook
+                {
+                    UserId = request.UserId,
+                    BookId = book.Id,
+                    IsRead = false,
+                    IsOwned = true,
+                    IsFavourite = false
+                };
+
+                _context.UserBooks.Add(userBook);
+            }
+            else
+            {
+                existingUserBook.IsOwned = true;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(book);
+        }
+
     }
 }

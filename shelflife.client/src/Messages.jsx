@@ -5,6 +5,7 @@ import Col from "react-bootstrap/Col";
 import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
+import { useSearchParams } from "react-router-dom";
 
 function Messages() {
     const userId = localStorage.getItem("userId");
@@ -13,6 +14,9 @@ function Messages() {
     const [selectedConversationId, setSelectedConversationId] = useState(null);
     const [messages, setMessages] = useState([]);
     const [newMessage, setNewMessage] = useState("");
+    const [searchParams] = useSearchParams();
+    const requestedConversationId =
+        searchParams.get("conversationId");
 
     useEffect(() => {
         if (!userId) {
@@ -38,7 +42,17 @@ function Messages() {
             setConversations(data);
 
             if (data.length > 0) {
-                selectConversation(data[0].id);
+                const matchingConversation = data.find(
+                    conversation =>
+                        conversation.id === Number(requestedConversationId)
+                );
+
+                if (matchingConversation) {
+                    selectConversation(matchingConversation.id);
+                }
+                else {
+                    selectConversation(data[0].id);
+                }
             }
         }
         catch (error) {
