@@ -25,11 +25,16 @@ namespace ShelfLife.Server.Controllers
         [HttpPost("start")]
         public async Task<IActionResult> StartConversation(StartConversationRequest request)
         {
+            // Store the pair in a canonical order so the unique index on
+            // (User1Id, User2Id) can enforce one conversation per user pair.
+            var (user1Id, user2Id) =
+                string.CompareOrdinal(request.CurrentUserId, request.OtherUserId) <= 0
+                    ? (request.CurrentUserId, request.OtherUserId)
+                    : (request.OtherUserId, request.CurrentUserId);
+
             var conversation = await _context.Conversations
                 .FirstOrDefaultAsync(x =>
-                    (x.User1Id == request.CurrentUserId && x.User2Id == request.OtherUserId)
-                    ||
-                    (x.User1Id == request.OtherUserId && x.User2Id == request.CurrentUserId));
+                    x.User1Id == user1Id && x.User2Id == user2Id);
 
             if (conversation != null)
             {
@@ -38,13 +43,26 @@ namespace ShelfLife.Server.Controllers
 
             conversation = new Conversation
             {
-                User1Id = request.CurrentUserId,
-                User2Id = request.OtherUserId,
+                User1Id = user1Id,
+                User2Id = user2Id,
                 CreatedAt = DateTime.UtcNow
             };
 
             _context.Conversations.Add(conversation);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Another request created the same pair concurrently; fetch it instead.
+                _context.Entry(conversation).State = EntityState.Detached;
+
+                conversation = await _context.Conversations
+                    .FirstOrDefaultAsync(x =>
+                        x.User1Id == user1Id && x.User2Id == user2Id);
+            }
 
             return Ok(conversation);
         }
@@ -56,6 +74,7 @@ namespace ShelfLife.Server.Controllers
                 .Where(x =>
                     x.User1Id == userId ||
                     x.User2Id == userId)
+                .OrderByDescending(x => x.CreatedAt)
                 .Select(x => new
                 {
                     x.Id,

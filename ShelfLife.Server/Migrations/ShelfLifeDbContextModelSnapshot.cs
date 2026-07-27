@@ -155,6 +155,47 @@ namespace ShelfLife.Server.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ShelfLife.Server.Models.Activity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ListingId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TargetUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("UserBookId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("ListingId");
+
+                    b.HasIndex("TargetUserId");
+
+                    b.HasIndex("UserBookId");
+
+                    b.ToTable("Activities");
+                });
+
             modelBuilder.Entity("ShelfLife.Server.Models.Book", b =>
                 {
                     b.Property<int>("Id")
@@ -216,11 +257,41 @@ namespace ShelfLife.Server.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("User1Id");
-
                     b.HasIndex("User2Id");
 
+                    b.HasIndex("User1Id", "User2Id")
+                        .IsUnique();
+
                     b.ToTable("Conversations");
+                });
+
+            modelBuilder.Entity("ShelfLife.Server.Models.Follow", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FolloweeId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("FollowerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FolloweeId");
+
+                    b.HasIndex("FollowerId", "FolloweeId")
+                        .IsUnique();
+
+                    b.ToTable("Follows");
                 });
 
             modelBuilder.Entity("ShelfLife.Server.Models.Listing", b =>
@@ -397,6 +468,11 @@ namespace ShelfLife.Server.Migrations
                     b.Property<int>("BookId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("GETUTCDATE()");
+
                     b.Property<bool>("IsFavourite")
                         .HasColumnType("bit");
 
@@ -405,6 +481,12 @@ namespace ShelfLife.Server.Migrations
 
                     b.Property<bool>("IsRead")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ReviewText")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
                         .IsRequired()
@@ -470,6 +552,38 @@ namespace ShelfLife.Server.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ShelfLife.Server.Models.Activity", b =>
+                {
+                    b.HasOne("ShelfLife.Server.Models.User", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShelfLife.Server.Models.Listing", "Listing")
+                        .WithMany()
+                        .HasForeignKey("ListingId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ShelfLife.Server.Models.User", "TargetUser")
+                        .WithMany()
+                        .HasForeignKey("TargetUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ShelfLife.Server.Models.UserBook", "UserBook")
+                        .WithMany()
+                        .HasForeignKey("UserBookId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("Listing");
+
+                    b.Navigation("TargetUser");
+
+                    b.Navigation("UserBook");
+                });
+
             modelBuilder.Entity("ShelfLife.Server.Models.Conversation", b =>
                 {
                     b.HasOne("ShelfLife.Server.Models.User", "User1")
@@ -487,6 +601,25 @@ namespace ShelfLife.Server.Migrations
                     b.Navigation("User1");
 
                     b.Navigation("User2");
+                });
+
+            modelBuilder.Entity("ShelfLife.Server.Models.Follow", b =>
+                {
+                    b.HasOne("ShelfLife.Server.Models.User", "Followee")
+                        .WithMany()
+                        .HasForeignKey("FolloweeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ShelfLife.Server.Models.User", "Follower")
+                        .WithMany()
+                        .HasForeignKey("FollowerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Followee");
+
+                    b.Navigation("Follower");
                 });
 
             modelBuilder.Entity("ShelfLife.Server.Models.Listing", b =>

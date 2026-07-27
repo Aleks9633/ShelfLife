@@ -152,7 +152,7 @@ function Trade() {
                                 <option value="">Select a book</option>
 
                                 {ownedBooks.map((book) => (
-                                    <option key={book.id} value={book.id}>
+                                    <option key={book.userBookId} value={book.userBookId}>
                                         {book.title}
                                     </option>
                                 ))}

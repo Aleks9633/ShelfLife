@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ShelfLife.Server.Data;
 using ShelfLife.Server.Models;
+using ShelfLife.Server.Services;
 
 namespace ShelfLife.Server.Controllers
 {
@@ -17,10 +18,12 @@ namespace ShelfLife.Server.Controllers
     public class ListingsController : ControllerBase
     {
         private readonly ShelfLifeDbContext _context;
+        private readonly ActivityService _activityService;
 
-        public ListingsController(ShelfLifeDbContext context)
+        public ListingsController(ShelfLifeDbContext context, ActivityService activityService)
         {
             _context = context;
+            _activityService = activityService;
         }
 
         [HttpPost("trade")]
@@ -52,6 +55,9 @@ namespace ShelfLife.Server.Controllers
             };
 
             _context.Listings.Add(listing);
+            await _context.SaveChangesAsync();
+
+            _activityService.RecordListedForTrade(userBook.UserId, listing.Id);
             await _context.SaveChangesAsync();
 
             return Ok(listing);

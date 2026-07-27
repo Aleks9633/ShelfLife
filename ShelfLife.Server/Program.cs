@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using ShelfLife.Server.Data;
 using Microsoft.AspNetCore.Identity;
 using ShelfLife.Server.Models;
+using ShelfLife.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,7 @@ builder.Services.AddIdentity<User, IdentityRole>()
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<ActivityService>();
 builder.Services.AddDbContext<ShelfLifeDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));

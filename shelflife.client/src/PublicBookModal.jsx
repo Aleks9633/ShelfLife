@@ -2,6 +2,7 @@ import Modal from "react-bootstrap/Modal";
 import Row from "react-bootstrap/Row";
 import Col from "react-bootstrap/Col";
 import Card from "react-bootstrap/Card";
+import StarRating from "./StarRating";
 
 function PublicBookModal({ show, onHide, title, books }) {
     return (
@@ -14,7 +15,7 @@ function PublicBookModal({ show, onHide, title, books }) {
                 {books.length === 0 && <p>No books to show.</p>}
 
                 {books.map((book) => (
-                    <Card key={book.id} bg="secondary" text="light" className="mb-3">
+                    <Card key={book.bookId} bg="secondary" text="light" className="mb-3">
                         <Card.Body>
                             <Row className="align-items-center">
                                 <Col xs="auto">
@@ -32,9 +33,18 @@ function PublicBookModal({ show, onHide, title, books }) {
                                 <Col>
                                     <h5>{book.title}</h5>
                                     <p className="mb-1">Author: {book.author}</p>
-                                    <p className="mb-0">
-                                        Rating: {book.rating || "No rating"}
-                                    </p>
+
+                                    {book.rating ? (
+                                        <StarRating value={book.rating} readOnly />
+                                    ) : (
+                                        <p className="mb-0 text-light-emphasis">No rating</p>
+                                    )}
+
+                                    {book.reviewText && (
+                                        <p className="mb-0 mt-1 fst-italic">
+                                            "{book.reviewText}"
+                                        </p>
+                                    )}
                                 </Col>
                             </Row>
                         </Card.Body>

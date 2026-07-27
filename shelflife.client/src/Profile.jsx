@@ -102,7 +102,7 @@ function Profile() {
 
                             <Row>
                                 {favouriteBooks.map((book) => (
-                                    <Col key={book.id} xs="auto">
+                                    <Col key={book.bookId} xs="auto">
                                         <img
                                             src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
                                             alt={book.title}
@@ -144,7 +144,7 @@ function Profile() {
                             </div>
                             <Row>
                                 {readBooks.map((book) => (
-                                    <Col key={book.id} xs="auto">
+                                    <Col key={book.bookId} xs="auto">
                                         <img
                                             src={
                                                 book.coverImageUrl ||
@@ -194,7 +194,7 @@ function Profile() {
 
                             <Row>
                                 {ownedBooks.map((book) => (
-                                    <Col key={book.id} xs="auto">
+                                    <Col key={book.bookId} xs="auto">
                                         <img
                                             src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
                                             alt="Book Cover"

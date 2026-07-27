@@ -13,5 +13,11 @@
         public bool IsRead { get; set; }
         public bool IsOwned { get; set; }
         public bool IsFavourite { get; set; }
+
+        // 1-5, set independently of ReviewText
+        public int? Rating { get; set; }
+        public string? ReviewText { get; set; }
+
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }

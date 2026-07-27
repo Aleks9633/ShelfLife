@@ -22,6 +22,30 @@ function UserProfile() {
     const [modalTitle, setModalTitle] = useState("");
     const [modalBooks, setModalBooks] = useState([]);
 
+    const currentUserId = localStorage.getItem("userId");
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [followerCount, setFollowerCount] = useState(0);
+    const [followingCount, setFollowingCount] = useState(0);
+
+    function loadFollowInfo() {
+        fetch(`http://localhost:5287/api/Follows/counts/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                setFollowerCount(data.followerCount);
+                setFollowingCount(data.followingCount);
+            })
+            .catch(error => console.error(error));
+
+        if (currentUserId && currentUserId !== id) {
+            fetch(
+                `http://localhost:5287/api/Follows/status?followerId=${currentUserId}&followeeId=${id}`
+            )
+                .then(response => response.json())
+                .then(data => setIsFollowing(data.isFollowing))
+                .catch(error => console.error(error));
+        }
+    }
+
     useEffect(() => {
         fetch(`http://localhost:5287/api/Users/${id}`)
             .then(response => response.json())
@@ -42,7 +66,34 @@ function UserProfile() {
             .then(response => response.json())
             .then(data => setOwnedBooks(data))
             .catch(error => console.error(error));
+
+        loadFollowInfo();
     }, [id]);
+
+    async function toggleFollow() {
+        if (!currentUserId) {
+            alert("You must be logged in.");
+            return;
+        }
+
+        const endpoint = isFollowing
+            ? "http://localhost:5287/api/Follows/unfollow"
+            : "http://localhost:5287/api/Follows/follow";
+
+        await fetch(endpoint, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                followerId: currentUserId,
+                followeeId: id
+            })
+        });
+
+        setIsFollowing(!isFollowing);
+        loadFollowInfo();
+    }
 
     function openBookModal(title, books) {
         setModalTitle(title);
@@ -77,7 +128,7 @@ function UserProfile() {
         return (
             <Row>
                 {books.slice(0, 4).map((book) => (
-                    <Col key={book.id} xs="auto">
+                    <Col key={book.bookId} xs="auto">
                         <img
                             src={book.coverImageUrl || "https://placehold.co/100x150?text=Book"}
                             alt={book.title}
@@ -105,14 +156,25 @@ function UserProfile() {
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
             <Row>
                 <Col md={4}>
-                    <Button
-                        variant="primary"
-                        className="mt-3"
-                        onClick={startConversation}
-                    >
-                        Message User
-                    </Button>
-                    <Card bg="secondary" text="light">
+                    {currentUserId !== id && (
+                        <div className="d-flex gap-2 mt-3">
+                            <Button
+                                variant="primary"
+                                onClick={startConversation}
+                            >
+                                Message User
+                            </Button>
+
+                            <Button
+                                variant={isFollowing ? "outline-light" : "success"}
+                                onClick={toggleFollow}
+                            >
+                                {isFollowing ? "Unfollow" : "Follow"}
+                            </Button>
+                        </div>
+                    )}
+
+                    <Card bg="secondary" text="light" className="mt-3">
                         <Card.Body>
                             <h4>{user.userName}</h4>
 
@@ -124,6 +186,12 @@ function UserProfile() {
                                     marginBottom: "20px"
                                 }}
                             />
+
+                            <p className="mb-1">
+                                <strong>{followerCount}</strong> Followers
+                                {" · "}
+                                <strong>{followingCount}</strong> Following
+                            </p>
 
                             <p>{user.bio || "No bio yet."}</p>
                         </Card.Body>
