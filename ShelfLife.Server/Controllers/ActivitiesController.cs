@@ -45,7 +45,9 @@ namespace ShelfLife.Server.Controllers
                     TargetUserName = x.TargetUser != null ? x.TargetUser.UserName : null,
 
                     ListingId = x.ListingId,
-                    DesiredBookTitle = x.Listing != null ? x.Listing.DesiredBookTitle : null
+                    DesiredBookTitle = x.Listing != null ? x.Listing.DesiredBookTitle : null,
+                    ListedBookTitle = x.Listing != null ? x.Listing.UserBook.Book.Title : null,
+                    ListedBookCoverImageUrl = x.Listing != null ? x.Listing.UserBook.Book.CoverImageUrl : null
                 })
                 .ToListAsync();
 

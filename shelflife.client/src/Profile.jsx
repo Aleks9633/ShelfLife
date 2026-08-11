@@ -7,6 +7,8 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from "react-router-dom";
 import BookModal from "./BookModal";
 
+const MAX_FAVOURITES = 4;
+
 function Profile() {
 
     const navigate = useNavigate();
@@ -16,7 +18,9 @@ function Profile() {
     const [modalBooks, setModalBooks] = useState([]);
     const [favouriteBooks, setFavouriteBooks] = useState([]);
     const [ownedBooks, setOwnedBooks] = useState([]);
+    const [readBooks, setReadBooks] = useState([]);
     const userId = localStorage.getItem("userId");
+    const userName = localStorage.getItem("userName");
 
     function openBookModal(title, books) {
         setModalTitle(title);
@@ -24,12 +28,18 @@ function Profile() {
         setShowBookModal(true);
     }
 
-    const [readBooks, setReadBooks] = useState([]);
+    function loadFavourites() {
+        if (!userId) {
+            return;
+        }
 
+        fetch(`http://localhost:5287/api/UserBooks/favourites/${userId}`)
+            .then(response => response.json())
+            .then(data => setFavouriteBooks(data))
+            .catch(error => console.error(error));
+    }
 
     useEffect(() => {
-        const userId = localStorage.getItem("userId");
-
         if (!userId) {
             return;
         }
@@ -39,33 +49,15 @@ function Profile() {
             .then(data => setReadBooks(data))
             .catch(error => console.error(error));
 
-        fetch(`http://localhost:5287/api/UserBooks/favourites/${userId}`)
-            .then(response => response.json())
-            .then(data => setFavouriteBooks(data))
-            .catch(error => console.error(error));
-
         fetch(`http://localhost:5287/api/UserBooks/owned/${userId}`)
             .then(response => response.json())
-            .then(data => setOwnedBooks(data),        
-            console.log(favouriteBooks, ownedBooks)
-
-            )
+            .then(data => setOwnedBooks(data))
             .catch(error => console.error(error));
-        console.log("BOOKS",favouriteBooks, ownedBooks, readBooks)
+
+        loadFavourites();
     }, [userId]);
 
-    useEffect(() => {
-        console.log("FAVOURITE", favouriteBooks,
-        )
-    }, [readBooks, ownedBooks, favouriteBooks]);
-    useEffect(() => {
-        console.log("OWNED", ownedBooks,
-        )
-    }, [readBooks, ownedBooks, favouriteBooks]);
-    useEffect(() => {
-        console.log("READ", readBooks,
-        )
-    }, [readBooks, ownedBooks, favouriteBooks]);
+    const favouriteBookIds = favouriteBooks.map((book) => book.bookId);
 
     return (
         <Container fluid className="bg-dark text-light min-vh-100 p-4">
@@ -75,7 +67,7 @@ function Profile() {
                 <Col md={4}>
                     <Card bg="secondary" text="light">
                         <Card.Body>
-                            <h4>Profile</h4>
+                            <h4>{userName || "Profile"}</h4>
 
                             <div
                                 style={{
@@ -98,7 +90,26 @@ function Profile() {
 
                     <Card bg="secondary" text="light" className="mb-3">
                         <Card.Body>
-                            <h4>Favourites</h4>
+                            <div className="d-flex justify-content-between align-items-center mb-3">
+                                <h4 className="mb-0">
+                                    Favourites ({favouriteBooks.length}/{MAX_FAVOURITES})
+                                </h4>
+
+                                <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    onClick={() => openBookModal("Favourites", favouriteBooks)}
+                                >
+                                    Edit
+                                </Button>
+                            </div>
+
+                            {favouriteBooks.length === 0 && (
+                                <p className="mb-0">
+                                    No favourites yet. Mark up to {MAX_FAVOURITES} books as
+                                    favourites from your Read or Physical Collection lists.
+                                </p>
+                            )}
 
                             <Row>
                                 {favouriteBooks.map((book) => (
@@ -218,6 +229,8 @@ function Profile() {
                 onHide={() => setShowBookModal(false)}
                 title={modalTitle}
                 books={modalBooks}
+                favouriteBookIds={favouriteBookIds}
+                onFavouriteChange={loadFavourites}
             />
 
         </Container>

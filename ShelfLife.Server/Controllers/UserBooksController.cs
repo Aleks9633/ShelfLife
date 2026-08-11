@@ -32,10 +32,19 @@ namespace ShelfLife.Server.Controllers
         public string? ReviewText { get; set; }
     }
 
+    public class SetFavouriteRequest
+    {
+        public string UserId { get; set; }
+        public int BookId { get; set; }
+        public bool IsFavourite { get; set; }
+    }
+
     [ApiController]
     [Route("api/[controller]")]
     public class UserBooksController : ControllerBase
     {
+        private const int MaxFavourites = 4;
+
         private readonly ShelfLifeDbContext _context;
         private readonly ActivityService _activityService;
 
@@ -300,6 +309,40 @@ namespace ShelfLife.Server.Controllers
                 userBook.Id,
                 userBook.Rating,
                 userBook.ReviewText
+            });
+        }
+
+        [HttpPost("favourite")]
+        public async Task<IActionResult> SetFavourite(SetFavouriteRequest request)
+        {
+            var userBook = await _context.UserBooks
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == request.UserId &&
+                    x.BookId == request.BookId);
+
+            if (userBook == null)
+            {
+                return NotFound("Book must be on your shelf before favouriting it.");
+            }
+
+            if (request.IsFavourite && !userBook.IsFavourite)
+            {
+                var favouriteCount = await _context.UserBooks
+                    .CountAsync(x => x.UserId == request.UserId && x.IsFavourite);
+
+                if (favouriteCount >= MaxFavourites)
+                {
+                    return BadRequest($"You can only have {MaxFavourites} favourites. Remove one first.");
+                }
+            }
+
+            userBook.IsFavourite = request.IsFavourite;
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                userBook.Id,
+                userBook.IsFavourite
             });
         }
 
